@@ -73,8 +73,64 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   min-height: 100%;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.app { position: relative; z-index: 1; max-width: 400px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* طبقة الحماية ضد لقطات الشاشة / فقدان التركيز */
+.capture-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(7, 14, 28, 0.97);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.capture-box {
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  background: #121d38;
+  border: 1px solid #354c80;
+  border-radius: 14px;
+  padding: 20px 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.capture-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #5cc3f0;
+}
+.capture-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #9daac8;
+}
+:root.capture-conceal .app {
+  filter: blur(14px) brightness(0.25);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 400px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: filter .12s ease, opacity .12s ease;
+}
 
 .bar { display: flex; justify-content: flex-start; align-items: center; gap: 12px; min-height: 28px; }
 .easter-badge {
@@ -141,7 +197,7 @@ h1 {
 }
 .hint { margin: 2px 0 0; font-size: .85rem; color: var(--muted); }
 
-/* تنسيقات وضع الأكاديمية السري (Easter Egg) */
+/* تنسيقات الوضع السري (Easter Egg) */
 .easter-panel {
   display: flex;
   flex-direction: column;
@@ -154,61 +210,6 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-/* بطاقة الأكاديمية: ألوان متغيرة باستمرار بين الأحمر والأزرق والأخضر */
-.easter-rgb {
-  border: 1.5px solid #FF4D6D;
-  animation: academyRgbBox 6s ease-in-out infinite;
-}
-.easter-rgb .easter-txt {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.18rem;
-  font-weight: 700;
-  animation: academyRgbText 6s ease-in-out infinite;
-}
-
-@keyframes academyRgbBox {
-  0% {
-    background: rgba(255, 59, 92, 0.16);
-    border-color: #FF4D6D;
-    box-shadow: 0 0 14px rgba(255, 77, 109, 0.22);
-  }
-  33% {
-    background: rgba(58, 174, 230, 0.17);
-    border-color: #3AAEE6;
-    box-shadow: 0 0 14px rgba(58, 174, 230, 0.22);
-  }
-  66% {
-    background: rgba(0, 255, 102, 0.15);
-    border-color: #00FF66;
-    box-shadow: 0 0 14px rgba(0, 255, 102, 0.22);
-  }
-  100% {
-    background: rgba(255, 59, 92, 0.16);
-    border-color: #FF4D6D;
-    box-shadow: 0 0 14px rgba(255, 77, 109, 0.22);
-  }
-}
-
-@keyframes academyRgbText {
-  0% {
-    color: #FF5C77;
-    text-shadow: 0 0 10px rgba(255, 92, 119, 0.3);
-  }
-  33% {
-    color: #5CC3F0;
-    text-shadow: 0 0 10px rgba(92, 195, 240, 0.3);
-  }
-  66% {
-    color: #29FF7A;
-    text-shadow: 0 0 10px rgba(41, 255, 122, 0.3);
-  }
-  100% {
-    color: #FF5C77;
-    text-shadow: 0 0 10px rgba(255, 92, 119, 0.3);
-  }
 }
 
 /* بطاقة المدرسة: حركة حديثة تتبدل بين اللون الأحمر واللون الأخضر */
@@ -293,26 +294,6 @@ h1 {
 .dv-c1 { color: #5CC3F0; background: rgba(92, 195, 240, 0.13); }
 .dv-c2 { color: #29FF7A; background: rgba(41, 255, 122, 0.13); }
 
-/* الإيستر إيج الثاني (الطبقة الداخلية السرية): العبارة الكاملة */
-.nested-easter {
-  border-radius: 10px;
-  padding: 12px 14px;
-  background: rgba(11, 26, 48, 0.92);
-  border: 1.5px dashed #5CC3F0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  animation: pop .3s ease-out;
-}
-.nested-txt {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 700;
-  line-height: 1.55;
-  color: var(--ink);
-}
-
 .easter-btn {
   font: inherit;
   font-size: 0.85rem;
@@ -322,7 +303,6 @@ h1 {
   cursor: not-allowed;
   opacity: 0.72;
 }
-.easter-btn-rgb,
 .easter-btn-school {
   background: rgba(255, 255, 255, 0.06);
   color: #E6ECFA;
@@ -430,13 +410,20 @@ h1 {
 .pop { animation: pop .35s ease-out; }
 @keyframes pop { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .pop, .easter-rgb, .easter-rgb .easter-txt, .easter-school, .easter-school .easter-txt, .nested-easter, .dv-chip { animation: none; }
+  .pop, .easter-school, .easter-school .easter-txt, .dv-chip { animation: none; }
   * { transition: none !important; }
 }
 </style>
 </head>
 <body>
 <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+
+<div id="screenshotShield" class="capture-shield" hidden role="alert" aria-live="assertive">
+  <div class="capture-box">
+    <p id="captureTitle" class="capture-title">تم إخفاء المحتوى مؤقتاً</p>
+    <p id="captureDesc" class="capture-desc">لقطات الشاشة ومشاركة الشاشة مقيدة داخل الصفحة. ارجع للنافذة للمتابعة.</p>
+  </div>
+</div>
 
 <div class="app" dir="rtl" lang="ar">
   <div class="bar">
@@ -495,19 +482,9 @@ h1 {
           <div id="dvChips" class="dv-list"></div>
         </div>
 
-        <div class="easter-box easter-rgb">
-          <p id="academyTitle" class="easter-txt">طلاب اكادمية المبرمج الصغير</p>
-          <button id="academyBtn" type="button" class="easter-btn easter-btn-rgb" disabled>دخول الأكاديمية</button>
-        </div>
-
         <div class="easter-box easter-school">
           <p id="schoolTitle" class="easter-txt">من مدرسه البصيليه الثانويه المشتركة</p>
           <button id="schoolBtn" type="button" class="easter-btn easter-btn-school" disabled>بوابة المدرسة</button>
-        </div>
-
-        <!-- الإيستر إيج الثاني (الطبقة الداخلية السرية) -->
-        <div id="nestedEasterBox" class="nested-easter" hidden>
-          <p id="nestedEasterText" class="nested-txt">تطوير طلاب اكادميه المبرمج الصغير { يوسف JOKER} &amp;{Messi⁷⁰} &amp; {ashref aldoksy¹⁰}</p>
         </div>
       </div>
 
@@ -534,6 +511,92 @@ h1 {
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
   root.setAttribute("data-theme", "dark");
+
+  /* ---------- طبقة الحماية ضد لقطات الشاشة وفقدان التركيز ---------- */
+  var shield = $("screenshotShield");
+  var shieldTimer = null;
+
+  function triggerCaptureGuard(durationMs) {
+    root.classList.add("capture-conceal");
+    if (shield) shield.hidden = false;
+    clearTimeout(shieldTimer);
+    if (durationMs && durationMs > 0) {
+      shieldTimer = setTimeout(function () {
+        if (!document.hidden && document.hasFocus()) {
+          releaseCaptureGuard();
+        }
+      }, durationMs);
+    }
+  }
+
+  function releaseCaptureGuard() {
+    clearTimeout(shieldTimer);
+    root.classList.remove("capture-conceal");
+    if (shield) shield.hidden = true;
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      triggerCaptureGuard(0);
+    } else {
+      releaseCaptureGuard();
+    }
+  });
+
+  window.addEventListener("blur", function () {
+    triggerCaptureGuard(0);
+  });
+
+  window.addEventListener("focus", function () {
+    if (!document.hidden) {
+      releaseCaptureGuard();
+    }
+  });
+
+  window.addEventListener("pagehide", function () {
+    triggerCaptureGuard(0);
+  });
+
+  window.addEventListener("freeze", function () {
+    triggerCaptureGuard(0);
+  });
+
+  window.addEventListener("resume", function () {
+    if (!document.hidden) {
+      releaseCaptureGuard();
+    }
+  });
+
+  window.addEventListener("keyup", function (e) {
+    if (e.key === "PrintScreen" || e.keyCode === 44) {
+      triggerCaptureGuard(2500);
+    }
+  });
+
+  document.addEventListener("contextmenu", function (e) {
+    var target = e.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+      return;
+    }
+    e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", function (e) {
+    e.preventDefault();
+  });
+
+  document.addEventListener("copy", function (e) {
+    var sel = window.getSelection ? String(window.getSelection()) : "";
+    var active = document.activeElement;
+    var isInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+    if (!isInput && sel && e.clipboardData) {
+      var fromCopyBtn = e.target && e.target.closest && e.target.closest(".btn.primary");
+      if (!fromCopyBtn) {
+        e.preventDefault();
+        triggerCaptureGuard(1200);
+      }
+    }
+  });
 
   /* ---------- طبقة فك التمويه المعزولة لكل صف ---------- */
   var _K = "Qureo@2026#Sec";
@@ -565,25 +628,20 @@ h1 {
     window._0x9f2a_1 = window._0x9f2a_2 = window._0x9f2a = null;
   }
 
-  /* ---------- بنية استقبال معلومات الإيستر إيج الأول والثاني من الملف الخارجي + التخزين ---------- */
+  /* ---------- بنية استقبال معلومات الإيستر إيج الأول من الملف الخارجي + التخزين ---------- */
   var EASTER_STATE_KEY = "qureo-easter";
   var EASTER_META_KEY = "qureo-easter-meta";
-  var NESTED_J_KEY = "qureo-easter-j";
 
   var fileSource = window.QUREO_EASTER_DATA || {};
   var primarySource = fileSource.primary || {};
-  var secondarySource = fileSource.secondary || {};
 
   var DEFAULT_EASTER_META = {
-    academyText: primarySource.academyText || "طلاب اكادمية المبرمج الصغير",
-    academyBtnText: primarySource.academyBtnText || "دخول الأكاديمية",
     schoolText: primarySource.schoolText || "من مدرسه البصيليه الثانويه المشتركة",
     schoolBtnText: primarySource.schoolBtnText || "بوابة المدرسة",
     dvLabel: primarySource.dvLabel || "DEV تطوير",
     devs: Array.isArray(primarySource.devs) && primarySource.devs.length
       ? primarySource.devs.slice()
       : ["JOKER", "Messi⁷", "AShraf"],
-    nestedText: secondarySource.nestedText || "تطوير طلاب اكادميه المبرمج الصغير { يوسف JOKER} &{Messi⁷⁰} & {ashref aldoksy¹⁰}",
     extraInfo: null
   };
 
@@ -593,6 +651,8 @@ h1 {
       if (!raw) return Object.assign({}, DEFAULT_EASTER_META, { devs: DEFAULT_EASTER_META.devs.slice() });
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, DEFAULT_EASTER_META, parsed || {});
+      delete merged.academyText;
+      delete merged.academyBtnText;
       if (!Array.isArray(merged.devs) || !merged.devs.length) {
         merged.devs = DEFAULT_EASTER_META.devs.slice();
       }
@@ -605,6 +665,8 @@ h1 {
   function writeEasterMeta(partialMeta) {
     try {
       var next = Object.assign({}, readEasterMeta(), partialMeta || {});
+      delete next.academyText;
+      delete next.academyBtnText;
       localStorage.setItem(EASTER_META_KEY, JSON.stringify(next));
       renderEasterMeta(next);
       return next;
@@ -637,13 +699,9 @@ h1 {
 
   function renderEasterMeta(meta) {
     currentMeta = meta || readEasterMeta();
-    $("academyTitle").textContent = currentMeta.academyText || DEFAULT_EASTER_META.academyText;
-    $("academyBtn").textContent = currentMeta.academyBtnText || DEFAULT_EASTER_META.academyBtnText;
     $("schoolTitle").textContent = currentMeta.schoolText || DEFAULT_EASTER_META.schoolText;
     $("schoolBtn").textContent = currentMeta.schoolBtnText || DEFAULT_EASTER_META.schoolBtnText;
     $("dvTitle").textContent = currentMeta.dvLabel || DEFAULT_EASTER_META.dvLabel;
-    $("nestedEasterText").textContent = currentMeta.nestedText || DEFAULT_EASTER_META.nestedText;
-    $("academyBtn").disabled = true;
     $("schoolBtn").disabled = true;
     renderDvRotation();
   }
@@ -667,9 +725,8 @@ h1 {
     }, 1800);
   }
 
-  /* ---------- Easter Egg الأساسي + الإيستر إيج الداخلي السري (J / ج) ---------- */
+  /* ---------- Easter Egg الأساسي ---------- */
   var matrixActive = false;
-  var subEasterActive = false;
   window.__rainBoost = 1;
 
   function saveEasterState(active) {
@@ -690,40 +747,6 @@ h1 {
     }
   }
 
-  function saveSubEasterState(active) {
-    try {
-      if (active) {
-        localStorage.setItem(NESTED_J_KEY, "1");
-      } else {
-        localStorage.removeItem(NESTED_J_KEY);
-      }
-    } catch (e) {}
-  }
-
-  function loadSubEasterState() {
-    try {
-      return localStorage.getItem(NESTED_J_KEY) === "1";
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function applySubEaster(active, shouldSave) {
-    subEasterActive = !!(matrixActive && active);
-    if (shouldSave) saveSubEasterState(subEasterActive);
-    $("nestedEasterBox").hidden = !subEasterActive;
-  }
-
-  function toggleSubEaster() {
-    if (!matrixActive) return;
-    applySubEaster(!subEasterActive, true);
-  }
-
-  function isTriggerJChar(ch) {
-    var lower = String(ch || "").toLowerCase();
-    return lower === "j" || lower === "ج";
-  }
-
   function applyEasterEgg(active, shouldSave) {
     matrixActive = !!active;
     if (shouldSave) saveEasterState(matrixActive);
@@ -741,13 +764,11 @@ h1 {
 
     if (matrixActive) {
       renderEasterMeta();
-      applySubEaster(loadSubEasterState(), false);
       qInput.value = "";
       qInput.placeholder = "...";
       renderEntries([]);
       setStatus("", "");
     } else {
-      applySubEaster(false, false);
       qInput.placeholder = "اسمك";
       search();
     }
@@ -775,12 +796,9 @@ h1 {
   window.addEventListener("keydown", function (e) {
     var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
-    if (matrixActive && isTriggerJChar(key)) {
-      if (document.activeElement === $("q")) {
-        e.preventDefault();
-        $("q").value = "";
-      }
-      toggleSubEaster();
+    if (e.key === "PrintScreen" || e.keyCode === 44 ||
+        ((e.metaKey || e.ctrlKey) && e.shiftKey && (key === "s" || key === "3" || key === "4" || key === "5"))) {
+      triggerCaptureGuard(2500);
       return;
     }
 
@@ -956,11 +974,7 @@ h1 {
   /* ---------- البحث داخل الصف المختار (معزول تماماً في وضع الإيستر إيج) ---------- */
   function search() {
     if (matrixActive) {
-      var qVal = $("q").value;
-      if (qVal && (qVal.toLowerCase().indexOf("j") !== -1 || qVal.indexOf("ج") !== -1)) {
-        $("q").value = "";
-        toggleSubEaster();
-      }
+      $("q").value = "";
       renderEntries([]);
       setStatus("", "");
       return;
