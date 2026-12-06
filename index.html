@@ -73,64 +73,8 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   min-height: 100%;
-  -webkit-user-select: none;
-  user-select: none;
 }
-input, textarea {
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-/* طبقة الحماية ضد لقطات الشاشة / فقدان التركيز */
-.capture-shield {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(7, 14, 28, 0.97);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-}
-.capture-box {
-  max-width: 360px;
-  width: 100%;
-  text-align: center;
-  background: #121d38;
-  border: 1px solid #354c80;
-  border-radius: 14px;
-  padding: 20px 18px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-}
-.capture-title {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  color: #5cc3f0;
-}
-.capture-desc {
-  margin: 0;
-  font-size: 0.9rem;
-  color: #9daac8;
-}
-:root.capture-conceal .app {
-  filter: blur(14px) brightness(0.25);
-  opacity: 0.12;
-  pointer-events: none;
-}
-
-.app {
-  position: relative;
-  z-index: 1;
-  max-width: 400px;
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition: filter .12s ease, opacity .12s ease;
-}
+.app { position: relative; z-index: 1; max-width: 400px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; }
 
 .bar { display: flex; justify-content: flex-start; align-items: center; gap: 12px; min-height: 28px; }
 .easter-badge {
@@ -494,13 +438,6 @@ h1 {
 <body>
 <canvas id="rain" class="rain" aria-hidden="true"></canvas>
 
-<div id="screenshotShield" class="capture-shield" hidden role="alert" aria-live="assertive">
-  <div class="capture-box">
-    <p id="captureTitle" class="capture-title">تم إخفاء المحتوى مؤقتاً</p>
-    <p id="captureDesc" class="capture-desc">لقطات الشاشة ومشاركة الشاشة مقيدة داخل الصفحة. ارجع للنافذة للمتابعة.</p>
-  </div>
-</div>
-
 <div class="app" dir="rtl" lang="ar">
   <div class="bar">
     <span id="easterBadge" class="easter-badge" hidden aria-label="وضع الجويستيك">🎮</span>
@@ -597,92 +534,6 @@ h1 {
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
   root.setAttribute("data-theme", "dark");
-
-  /* ---------- طبقة الحماية ضد لقطات الشاشة وفقدان التركيز ---------- */
-  var shield = $("screenshotShield");
-  var shieldTimer = null;
-
-  function triggerCaptureGuard(durationMs) {
-    root.classList.add("capture-conceal");
-    if (shield) shield.hidden = false;
-    clearTimeout(shieldTimer);
-    if (durationMs && durationMs > 0) {
-      shieldTimer = setTimeout(function () {
-        if (!document.hidden && document.hasFocus()) {
-          releaseCaptureGuard();
-        }
-      }, durationMs);
-    }
-  }
-
-  function releaseCaptureGuard() {
-    clearTimeout(shieldTimer);
-    root.classList.remove("capture-conceal");
-    if (shield) shield.hidden = true;
-  }
-
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) {
-      triggerCaptureGuard(0);
-    } else {
-      releaseCaptureGuard();
-    }
-  });
-
-  window.addEventListener("blur", function () {
-    triggerCaptureGuard(0);
-  });
-
-  window.addEventListener("focus", function () {
-    if (!document.hidden) {
-      releaseCaptureGuard();
-    }
-  });
-
-  window.addEventListener("pagehide", function () {
-    triggerCaptureGuard(0);
-  });
-
-  window.addEventListener("freeze", function () {
-    triggerCaptureGuard(0);
-  });
-
-  window.addEventListener("resume", function () {
-    if (!document.hidden) {
-      releaseCaptureGuard();
-    }
-  });
-
-  window.addEventListener("keyup", function (e) {
-    if (e.key === "PrintScreen" || e.keyCode === 44) {
-      triggerCaptureGuard(2500);
-    }
-  });
-
-  document.addEventListener("contextmenu", function (e) {
-    var target = e.target;
-    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
-      return;
-    }
-    e.preventDefault();
-  });
-
-  document.addEventListener("dragstart", function (e) {
-    e.preventDefault();
-  });
-
-  document.addEventListener("copy", function (e) {
-    var sel = window.getSelection ? String(window.getSelection()) : "";
-    var active = document.activeElement;
-    var isInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
-    if (!isInput && sel && e.clipboardData) {
-      var fromCopyBtn = e.target && e.target.closest && e.target.closest(".btn.primary");
-      if (!fromCopyBtn) {
-        e.preventDefault();
-        triggerCaptureGuard(1200);
-      }
-    }
-  });
 
   /* ---------- طبقة فك التمويه المعزولة لكل صف ---------- */
   var _K = "Qureo@2026#Sec";
@@ -923,12 +774,6 @@ h1 {
   var kPos = 0;
   window.addEventListener("keydown", function (e) {
     var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-
-    if (e.key === "PrintScreen" || e.keyCode === 44 ||
-        ((e.metaKey || e.ctrlKey) && e.shiftKey && (key === "s" || key === "3" || key === "4" || key === "5"))) {
-      triggerCaptureGuard(2500);
-      return;
-    }
 
     if (matrixActive && isTriggerJChar(key)) {
       if (document.activeElement === $("q")) {
