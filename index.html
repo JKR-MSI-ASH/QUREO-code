@@ -294,6 +294,26 @@ h1 {
 .dv-c1 { color: #5CC3F0; background: rgba(92, 195, 240, 0.13); }
 .dv-c2 { color: #29FF7A; background: rgba(41, 255, 122, 0.13); }
 
+/* الإيستر إيج الثاني (الطبقة الداخلية السرية عند الضغط أو كتابة j / J / ج) */
+.nested-easter {
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: rgba(11, 26, 48, 0.92);
+  border: 1.5px dashed #5CC3F0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: pop .3s ease-out;
+}
+.nested-txt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
 .easter-btn {
   font: inherit;
   font-size: 0.85rem;
@@ -410,7 +430,7 @@ h1 {
 .pop { animation: pop .35s ease-out; }
 @keyframes pop { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .pop, .easter-school, .easter-school .easter-txt, .dv-chip { animation: none; }
+  .pop, .easter-school, .easter-school .easter-txt, .nested-easter, .dv-chip { animation: none; }
   * { transition: none !important; }
 }
 </style>
@@ -485,6 +505,11 @@ h1 {
         <div class="easter-box easter-school">
           <p id="schoolTitle" class="easter-txt">من مدرسه البصيليه الثانويه المشتركة</p>
           <button id="schoolBtn" type="button" class="easter-btn easter-btn-school" disabled>بوابة المدرسة</button>
+        </div>
+
+        <!-- الإيستر إيج الثاني (الطبقة الداخلية السرية عند الضغط أو كتابة j / J / ج) -->
+        <div id="nestedEasterBox" class="nested-easter" hidden>
+          <p id="nestedEasterText" class="nested-txt">تطوير { يوسف JOKER} &amp; {Messi⁷⁰} &amp; {ashref aldoksy¹⁰}</p>
         </div>
       </div>
 
@@ -628,12 +653,14 @@ h1 {
     window._0x9f2a_1 = window._0x9f2a_2 = window._0x9f2a = null;
   }
 
-  /* ---------- بنية استقبال معلومات الإيستر إيج الأول من الملف الخارجي + التخزين ---------- */
+  /* ---------- بنية استقبال معلومات الإيستر إيج الأول والثاني من الملف الخارجي + التخزين ---------- */
   var EASTER_STATE_KEY = "qureo-easter";
   var EASTER_META_KEY = "qureo-easter-meta";
+  var NESTED_J_KEY = "qureo-easter-j";
 
   var fileSource = window.QUREO_EASTER_DATA || {};
   var primarySource = fileSource.primary || {};
+  var secondarySource = fileSource.secondary || {};
 
   var DEFAULT_EASTER_META = {
     schoolText: primarySource.schoolText || "من مدرسه البصيليه الثانويه المشتركة",
@@ -642,6 +669,7 @@ h1 {
     devs: Array.isArray(primarySource.devs) && primarySource.devs.length
       ? primarySource.devs.slice()
       : ["JOKER", "Messi⁷", "AShraf"],
+    nestedText: secondarySource.nestedText || "تطوير { يوسف JOKER} & {Messi⁷⁰} & {ashref aldoksy¹⁰}",
     extraInfo: null
   };
 
@@ -653,6 +681,9 @@ h1 {
       var merged = Object.assign({}, DEFAULT_EASTER_META, parsed || {});
       delete merged.academyText;
       delete merged.academyBtnText;
+      if (typeof merged.nestedText === "string" && merged.nestedText.indexOf("اكادميه") !== -1) {
+        merged.nestedText = DEFAULT_EASTER_META.nestedText;
+      }
       if (!Array.isArray(merged.devs) || !merged.devs.length) {
         merged.devs = DEFAULT_EASTER_META.devs.slice();
       }
@@ -702,6 +733,7 @@ h1 {
     $("schoolTitle").textContent = currentMeta.schoolText || DEFAULT_EASTER_META.schoolText;
     $("schoolBtn").textContent = currentMeta.schoolBtnText || DEFAULT_EASTER_META.schoolBtnText;
     $("dvTitle").textContent = currentMeta.dvLabel || DEFAULT_EASTER_META.dvLabel;
+    $("nestedEasterText").textContent = currentMeta.nestedText || DEFAULT_EASTER_META.nestedText;
     $("schoolBtn").disabled = true;
     renderDvRotation();
   }
@@ -725,8 +757,9 @@ h1 {
     }, 1800);
   }
 
-  /* ---------- Easter Egg الأساسي ---------- */
+  /* ---------- Easter Egg الأساسي + الإيستر إيج الداخلي السري (j / J / ج) ---------- */
   var matrixActive = false;
+  var subEasterActive = false;
   window.__rainBoost = 1;
 
   function saveEasterState(active) {
@@ -747,6 +780,40 @@ h1 {
     }
   }
 
+  function saveSubEasterState(active) {
+    try {
+      if (active) {
+        localStorage.setItem(NESTED_J_KEY, "1");
+      } else {
+        localStorage.removeItem(NESTED_J_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function loadSubEasterState() {
+    try {
+      return localStorage.getItem(NESTED_J_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applySubEaster(active, shouldSave) {
+    subEasterActive = !!(matrixActive && active);
+    if (shouldSave) saveSubEasterState(subEasterActive);
+    $("nestedEasterBox").hidden = !subEasterActive;
+  }
+
+  function toggleSubEaster() {
+    if (!matrixActive) return;
+    applySubEaster(!subEasterActive, true);
+  }
+
+  function isTriggerJChar(ch) {
+    var lower = String(ch || "").toLowerCase();
+    return lower === "j" || lower === "ج";
+  }
+
   function applyEasterEgg(active, shouldSave) {
     matrixActive = !!active;
     if (shouldSave) saveEasterState(matrixActive);
@@ -764,11 +831,13 @@ h1 {
 
     if (matrixActive) {
       renderEasterMeta();
+      applySubEaster(loadSubEasterState(), false);
       qInput.value = "";
       qInput.placeholder = "...";
       renderEntries([]);
       setStatus("", "");
     } else {
+      applySubEaster(false, false);
       qInput.placeholder = "اسمك";
       search();
     }
@@ -799,6 +868,15 @@ h1 {
     if (e.key === "PrintScreen" || e.keyCode === 44 ||
         ((e.metaKey || e.ctrlKey) && e.shiftKey && (key === "s" || key === "3" || key === "4" || key === "5"))) {
       triggerCaptureGuard(2500);
+      return;
+    }
+
+    if (matrixActive && isTriggerJChar(key)) {
+      if (document.activeElement === $("q")) {
+        e.preventDefault();
+        $("q").value = "";
+      }
+      toggleSubEaster();
       return;
     }
 
@@ -974,7 +1052,11 @@ h1 {
   /* ---------- البحث داخل الصف المختار (معزول تماماً في وضع الإيستر إيج) ---------- */
   function search() {
     if (matrixActive) {
-      $("q").value = "";
+      var qVal = $("q").value;
+      if (qVal && (qVal.toLowerCase().indexOf("j") !== -1 || qVal.indexOf("ج") !== -1)) {
+        $("q").value = "";
+        toggleSubEaster();
+      }
       renderEntries([]);
       setStatus("", "");
       return;
